@@ -84,6 +84,16 @@ async function share() {
   catch (e) { if (e.name !== 'AbortError') toast('Could not share the link'); }
 }
 
+// Types the header in, one character at a time. Any change redraws the text in full, so it never gets in the way.
+function typeIn() {
+  const els = [...document.querySelectorAll('.type')], still = matchMedia('(prefers-reduced-motion: reduce)').matches; let n = 0;
+  for (const el of els) {
+    const text = el.textContent; el.classList.add('typing'); if (still) continue;
+    el.innerHTML = [...text].map((c) => `<i style="--n:${n++}">${esc(c)}</i>`).join('');
+    setTimeout(() => { if (el.querySelector('i')) el.textContent = text; }, n * 35 + 100); // back to plain text for screen readers
+  }
+}
+
 $('from').innerHTML = $('to').innerHTML = Object.values(C).map((c) => `<option value="${c.c}">${c.n} (${c.c})</option>`).join('');
 $('from').onchange = (e) => change({ o: e.target.value, d: e.target.value === S.d ? S.o : S.d });
 $('to').onchange = (e) => change({ d: e.target.value, o: e.target.value === S.o ? S.d : S.o });
@@ -108,5 +118,6 @@ document.addEventListener('submit', (e) => {
   S.quotes[e.target.dataset.k] = toAud(v, S.cur, S.fx); draw(); track('event', 'add_quote', { ...trip(), airline: e.target.dataset.a });
 });
 draw();
+typeIn();
 if (location.search) settled(); // opened from a shared trip
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

@@ -38,13 +38,13 @@
 </head>
 <body>
 <header><div class="in">
-<div class="title"><h1>Excess baggage calculator</h1><button id="share">Share</button></div>
+<div class="title"><h1 class="type">Excess baggage calculator</h1><button id="share">Share</button></div>
 <div class="route">
-<label class="city"><b id="oc">PER</b><span id="on">Perth</span><select id="from" aria-label="Flying from"></select></label>
+<label class="city"><b id="oc" class="type">PER</b><span id="on" class="type">Perth</span><select id="from" aria-label="Flying from"></select></label>
 <button id="swap" class="round" aria-label="Swap cities"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h15m-4-4 4 4-4 4M19 15H4m4-4-4 4 4 4"/></svg></button>
-<label class="city"><b id="dc">LHR</b><span id="dn">London</span><select id="to" aria-label="Flying to"></select></label>
+<label class="city"><b id="dc" class="type">LHR</b><span id="dn" class="type">London</span><select id="to" aria-label="Flying to"></select></label>
 </div>
-<div class="weigh"><output id="kgo" for="kg">20 kg extra</output><button id="less" class="round" aria-label="1 kg less">&minus;</button><input id="kg" type="range" min="5" max="50" step="1" value="20" aria-label="Extra kilograms"><button id="more" class="round" aria-label="1 kg more">+</button></div>
+<div class="weigh"><output id="kgo" class="type" for="kg">20 kg extra</output><button id="less" class="round" aria-label="1 kg less">&minus;</button><input id="kg" type="range" min="5" max="50" step="1" value="20" aria-label="Extra kilograms"><button id="more" class="round" aria-label="1 kg more">+</button></div>
 <div class="seg" role="group" aria-label="When you pay"><button data-pay="pre" aria-pressed="true">Pay before flying</button><button data-pay="air" aria-pressed="false">Pay at airport</button></div>
 </div></header>
 <nav id="views" aria-label="Views"><div class="in">

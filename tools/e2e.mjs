@@ -10,7 +10,7 @@ try {
   assert.equal((await fetch(U + '/nope')).status, 404); assert.equal((await fetch(U + '/privacy')).status, 200);
   for (const f of ['/robots.txt', '/sitemap.xml', '/site.webmanifest', '/og-image.png', '/icon-192.png', '/favicon.ico', '/apple-touch-icon.png', '/sw.js']) assert.equal((await fetch(U + f)).status, 200, f);
   const b = await pw.chromium.launch();
-  for (const [name, o] of [['phone', { ...pw.devices['iPhone 13'], defaultBrowserType: undefined }], ['small', { viewport: { width: 320, height: 568 }, hasTouch: true }], ['desktop', { viewport: { width: 1280, height: 800 } }], ['dark', { ...pw.devices['iPhone 13'], defaultBrowserType: undefined, colorScheme: 'dark' }]]) {
+  await Promise.all([['phone', { ...pw.devices['iPhone 13'], defaultBrowserType: undefined }], ['small', { viewport: { width: 320, height: 568 }, hasTouch: true }], ['desktop', { viewport: { width: 1280, height: 800 } }], ['dark', { ...pw.devices['iPhone 13'], defaultBrowserType: undefined, colorScheme: 'dark' }]].map(async ([name, o]) => {
     const ctx = await b.newContext(o), p = await ctx.newPage(), errs = [];
     p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
     await ctx.route('**://www.googletagmanager.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
@@ -18,7 +18,11 @@ try {
     await ctx.route('**://www.qantas.com/**', (r) => r.fulfill({ body: 'ok' }));
     const events = () => p.evaluate(() => (window.dataLayer || []).filter((a) => a[0] === 'event').map((a) => [a[1], a[2]]));
     const wide = async (w) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: ${w} is wider than the screen`);
-    await p.goto(U); await p.waitForSelector('.big'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
+    await p.goto(U);
+    const shown = () => p.$$eval('.type i', (x) => x.map((i) => +getComputedStyle(i).opacity)), first = await shown(); await p.waitForTimeout(400); const next = await shown();
+    assert.ok(first.length > 40 && first.includes(0), 'header starts hidden'); assert.ok(next.filter(Boolean).length > first.filter(Boolean).length && next.includes(0), 'header types in'); assert.deepEqual([...next].sort((a, b) => b - a), next, 'in order');
+    await p.screenshot({ path: `${out}/${name}-typing.png` }); await p.waitForTimeout(2200); assert.equal(await p.locator('.type i').count(), 0); assert.equal(await p.textContent('h1'), 'Excess baggage calculator');
+    await p.waitForSelector('.big'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
     await p.screenshot({ path: `${out}/${name}-airlines.png` }); await wide('airlines');
     await p.waitForTimeout(1200); assert.deepEqual(await events(), [], 'nothing is sent before a change');
     for (let i = 0; i < 5; i++) await p.click('#more');
@@ -40,6 +44,7 @@ try {
     assert.equal(await p.locator('footer a[href="https://malgordon.com"]').isVisible(), true);
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500); await ctx.setOffline(true); await p.goto(U + '/?from=PER&to=DPS&kg=9'); assert.equal(await p.textContent('#dc'), 'DPS', 'opens offline'); await ctx.setOffline(false);
     assert.deepEqual(errs.filter((x) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(x)), [], name); await ctx.close(); console.log('ok', name);
-  }
+  }));
+  { const p = await b.newPage({ reducedMotion: 'reduce' }); await p.goto(U); assert.equal(await p.locator('.type i').count(), 0, 'no typing with reduced motion'); assert.equal(await p.$eval('h1', (x) => getComputedStyle(x).opacity), '1'); console.log('ok reduced motion'); }
   await b.close();
 } finally { stop(); }
