@@ -8,7 +8,7 @@ try {
   for (let i = 0; ; i++) { try { if ((await fetch(U)).ok) break; } catch { /* starting */ } if (i > 60) throw Error('server did not start'); await new Promise((r) => setTimeout(r, 500)); }
   const h = (await fetch(U)).headers; assert.match(h.get('content-security-policy'), /frame-ancestors 'none'/);
   assert.equal((await fetch(U + '/nope')).status, 404); assert.equal((await fetch(U + '/privacy')).status, 200);
-  for (const f of ['/robots.txt', '/sitemap.xml', '/site.webmanifest', '/og-image.png', '/icon-192.png', '/favicon.ico', '/apple-touch-icon.png', '/sw.js']) assert.equal((await fetch(U + f)).status, 200, f);
+  for (const f of ['/robots.txt', '/sitemap.xml', '/site.webmanifest', '/og-image.png', '/og-square.png', '/icon-192.png', '/favicon.ico', '/apple-touch-icon.png', '/sw.js']) assert.equal((await fetch(U + f)).status, 200, f);
   const b = await pw.chromium.launch();
   await Promise.all([['phone', { ...pw.devices['iPhone 13'], defaultBrowserType: undefined }], ['small', { viewport: { width: 320, height: 568 }, hasTouch: true }], ['desktop', { viewport: { width: 1280, height: 800 } }], ['dark', { ...pw.devices['iPhone 13'], defaultBrowserType: undefined, colorScheme: 'dark' }]].map(async ([name, o]) => {
     const ctx = await b.newContext(o), p = await ctx.newPage(), errs = [];
